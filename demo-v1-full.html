@@ -429,7 +429,7 @@
 
   /* ---------- 全局取消圆角（仅保留圆形指示元素） ---------- */
   *,*::before,*::after{border-radius:0!important}
-  .dot,.slide-art,.slide-ring,.anno-chip{border-radius:50%!important}
+  .dot,.slide-art,.slide-ring,.anno-chip,.wk-tav{border-radius:50%!important}
   .star-face{border-radius:10px!important}
   .mini-dots i{border-radius:2px!important}
 
@@ -678,10 +678,49 @@
             <p class="wk-note">玩法为抢先体验版本，不代表最终品质</p>
           </div>
         </div>
+        <div class="wk-pane" id="wkPanePick">
+          <div class="wk-pick-top">
+            <div class="wk-pick-l">
+              <section class="card banner" id="wkBanner">
+                <div class="banner-track" id="wkBannerTrack"></div>
+                <div class="banner-ui">
+                  <div class="dots" id="wkBannerDots"></div>
+                </div>
+              </section>
+            </div>
+            <div class="wk-pick-r">
+              <section class="wk-nrank">
+                <div class="wk-nrank-head">
+                  <span class="wk-nrank-title">新潜榜</span>
+                  <span class="wk-nrank-sub">潜力新作 · 每周更新</span>
+                </div>
+                <div class="wk-nrank-list" id="wkNewRank"></div>
+              </section>
+              <button class="wk-more" type="button" id="wkMoreBoard">更多榜单</button>
+            </div>
+          </div>
+          <section class="wk-pick-sec">
+            <div class="wk-pick-head"><h3 class="wk-sec-t">热玩推荐</h3><span class="wk-sec-s">近期开玩人数最多</span></div>
+            <div class="wk-grid" id="wkHotPick"></div>
+          </section>
+          <section class="wk-pick-sec">
+            <div class="wk-pick-head">
+              <div class="wk-board-tabs" id="wkBoardTabs"></div>
+            </div>
+            <div id="wkBoard"></div>
+          </section>
+          <section class="wk-pick-sec">
+            <div class="wk-pick-head"><h3 class="wk-sec-t">专题推荐</h3><span class="wk-sec-s">编辑精选 · 每周更新</span></div>
+            <div class="wk-topic-list" id="wkTopicList"></div>
+          </section>
+        </div>
+        <div class="wk-pane" id="wkPaneSpot">
+          <div class="wk-grid" id="wkSpotGrid"></div>
+        </div>
         <div class="wk-pane" id="wkPanePh">
           <div class="wk-ph">
             <span class="wk-phi">🧩</span>
-            <p class="wk-pht" id="wkPhTitle">「精选」页面位置预留</p>
+            <p class="wk-pht" id="wkPhTitle">「推荐」页面位置预留</p>
             <p class="wk-phd">本期仅示意页签位置，暂不提供对应页面</p>
             <span class="wk-phtag">PLACEHOLDER</span>
           </div>
@@ -702,6 +741,7 @@
     <nav class="rail rail-w" id="railW">
       <button class="rail-item" type="button" data-tab="pick">精选</button>
       <button class="rail-item" type="button" data-tab="rec">推荐</button>
+      <button class="rail-item" type="button" data-tab="spot">小游戏</button>
       <button class="rail-item" type="button" data-tab="new">上新专区</button>
       <div class="rail-sep"></div>
       <button class="rail-item on" type="button" data-tab="early">抢先体验</button>
@@ -744,6 +784,7 @@
 
   .wk-panel{flex:1;min-height:0;padding:11px 12px 10px;display:flex;flex-direction:column;gap:9px;
     background:linear-gradient(160deg,#F4FAFF,#D8E7F8 62%);box-shadow:0 12px 28px rgba(23,43,73,.16)}
+  .wk-panel.bare{background:none;box-shadow:none}
   .wk-head{flex:0 0 auto;display:flex;align-items:center;gap:10px;min-height:22px}
   .wk-segs{display:inline-flex;align-items:center;gap:2px;padding:2px;background:rgba(23,43,73,.07);border-radius:9px}
   .wk-seg{height:20px;padding:0 11px;display:inline-flex;align-items:center;font-family:inherit;font-size:10.5px;
@@ -756,9 +797,161 @@
 
   .wk-pane{flex:1;min-height:0;display:none;flex-direction:column;gap:8px}
   .wk-pane.on{display:flex}
+  /* 抢先体验：卡片放大后超出面板高度，支持上下滚动（隐藏滚动条） */
+  #wkPaneEarly{overflow-y:auto;scrollbar-width:none;-ms-overflow-style:none}
+  #wkPaneEarly::-webkit-scrollbar{display:none;width:0;height:0}
 
-  .wk-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-content:start;
-    width:100%;max-width:936px;margin:0 auto}
+  /* ---------- 工坊 · 精选页：左侧 Banner + 右侧「新潜榜」 ---------- */
+  /* 右列与 Banner 的间距同下方「更多榜单」与模块的间距：8px */
+  .wk-pick-top{display:grid;grid-template-columns:490px 1fr;gap:8px;flex:0 0 auto}
+  .wk-pick-l{display:flex;flex-direction:column;gap:8px;min-height:0}
+  .wk-pick-r{display:flex;flex-direction:column;gap:8px;min-height:0}
+  /* 精选页 Banner 尺寸比例 1175:572，高度随宽度按比例自适应 */
+  #wkBanner{flex:0 0 auto;width:100%;height:auto;aspect-ratio:1175/572}
+  .wk-nrank{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;padding:0}
+  .wk-nrank-head{flex:0 0 auto;display:flex;align-items:center;gap:6px;margin-bottom:6px}
+  .wk-nrank-title{font-size:12.5px;font-weight:800;letter-spacing:.4px;color:#12233a}
+  .wk-nrank-sub{font-size:9.5px;letter-spacing:.2px;color:#5A7290}
+  .wk-nrank-list{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;align-content:center}
+  .wk-nr{min-width:0;padding:0;border:0;background:none;font-family:inherit;text-align:left;cursor:pointer;
+    display:flex;flex-direction:column;gap:0}
+  /* 名次：浅色底板，宽度与封面一致，紧贴封面上沿无缝隙 */
+  .wk-nr-rk{flex:0 0 auto;align-self:stretch;width:100%;height:19px;padding:0 7px;
+    display:flex;align-items:center;justify-content:flex-start;font-size:10px;font-weight:800;letter-spacing:.2px;
+    color:#3B556F;background:rgba(255,255,255,.82);border:0}
+  .wk-nr-cov{position:relative;display:block;width:100%;aspect-ratio:1/1;overflow:hidden;
+    box-shadow:0 8px 18px rgba(23,43,73,.22);transition:transform .22s ease,box-shadow .22s ease}
+  .wk-nr:hover .wk-nr-cov{transform:translateY(-3px);box-shadow:0 14px 26px rgba(23,43,73,.3)}
+  .wk-nr-cov::before{content:"";position:absolute;inset:0;pointer-events:none;
+    background:repeating-linear-gradient(115deg,rgba(255,255,255,.075) 0 2px,transparent 2px 15px)}
+  .wk-nr-cov::after{content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(0deg,rgba(5,10,20,.78),rgba(5,10,20,.12) 46%,rgba(5,10,20,0) 72%)}
+  .wk-nr-emoji{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);z-index:1;font-size:42px;line-height:1;
+    filter:drop-shadow(0 8px 14px rgba(0,0,0,.36));pointer-events:none}
+  .wk-nr-heat{position:absolute;left:6px;top:6px;z-index:2;display:inline-flex;align-items:center;gap:3px;
+    height:17px;padding:0 5px;background:rgba(8,14,26,.46);border:1px solid rgba(255,255,255,.26)}
+  .wk-nr-heat svg{width:10px;height:10px;display:block;fill:#FFB04D}
+  .wk-nr-heat b{font-size:9.5px;font-weight:800;letter-spacing:.2px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+  .wk-nr-name{position:absolute;left:7px;right:7px;bottom:6px;z-index:2;min-width:0;
+    font-size:11px;font-weight:800;letter-spacing:.2px;color:#fff;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 6px rgba(0,0,0,.55)}
+  /* 新潜榜下方：与模块等宽的「更多榜单」按钮 */
+  .wk-more{flex:0 0 auto;width:100%;height:26px;display:flex;align-items:center;justify-content:center;
+    font-family:inherit;font-size:10.5px;font-weight:700;letter-spacing:.3px;color:#16304F;
+    background:rgba(255,255,255,.8);border:1px solid rgba(23,43,73,.14);cursor:pointer;
+    transition:background .16s,border-color .16s,color .16s}
+  .wk-more:hover{background:#fff;border-color:rgba(23,43,73,.3);color:#12233a}
+  .wk-more:active{background:rgba(255,255,255,.92)}
+
+  /* 精选页：整页可上下滚动（保留滚动功能，隐藏滚动条）；热玩推荐 + 热门榜单 */
+  #wkPanePick{overflow-y:auto;scrollbar-width:none;-ms-overflow-style:none}
+  #wkPanePick::-webkit-scrollbar{display:none;width:0;height:0}
+  .wk-pick-sec{flex:0 0 auto;display:flex;flex-direction:column;gap:8px}
+  /* 热玩推荐：3 列铺满模块宽度，左右边沿与共创「大家都在玩」对齐 */
+  #wkHotPick{max-width:none;margin:0}
+  .wk-pick-head{display:flex;align-items:baseline;gap:6px}
+  .wk-sec-t{margin:0;font-size:13.5px;font-weight:800;letter-spacing:.4px;color:#12233a}
+  .wk-sec-s{font-size:9.5px;letter-spacing:.2px;color:#5A7290}
+  /* 榜单模块顶部：仅保留榜单页签（一次只展开一个榜单） */
+  .wk-board-tabs{display:inline-flex;align-items:center;gap:2px;padding:2px;margin-left:0;
+    background:rgba(23,43,73,.07);border-radius:9px}
+  .wk-btab{height:20px;padding:0 11px;display:inline-flex;align-items:center;font-family:inherit;
+    font-size:10.5px;font-weight:700;letter-spacing:.3px;color:#5A7290;background:none;border:0;
+    border-radius:7px;cursor:pointer;white-space:nowrap;transition:background .18s,color .18s}
+  .wk-btab:hover{color:#12233a}
+  .wk-btab.on{background:#16304F;color:#fff}
+  .wk-board{display:flex;flex-direction:column;padding:8px 12px 7px;
+    background:linear-gradient(160deg,#F4FAFF,#D8E7F8 62%);box-shadow:0 12px 28px rgba(23,43,73,.16)}
+  /* 表头与数据行共用列宽：排名 / 玩法 / 热度 / 名次变化 / 操作 */
+  .wk-bhead,.wk-brow{display:grid;grid-template-columns:44px minmax(0,1fr) 108px 156px 92px;
+    align-items:center;column-gap:10px;width:100%;padding:0 8px}
+  .wk-bhead{height:26px;flex:0 0 auto;font-size:10px;font-weight:700;letter-spacing:.3px;color:#6B829A;
+    border-bottom:1px solid rgba(23,43,73,.10)}
+  .wk-bh-rk{text-align:center}
+  /* 每行高度 93px：封面 78px + 行间距 15px（相邻封面间距由 30px 缩小为 50%） */
+  .wk-brow{height:93px;min-width:0;border:0;background:none;font-family:inherit;text-align:left;cursor:pointer;
+    transition:background .16s}
+  .wk-brow:hover{background:rgba(23,43,73,.05)}
+  .wk-brow + .wk-brow{border-top:1px solid rgba(23,43,73,.07)}
+  .wk-brk{text-align:center;font-size:14px;font-weight:800;letter-spacing:0;color:#8AA0B4}
+  .wk-brow.r1 .wk-brk,.wk-brow.r2 .wk-brk{color:#E0A21A}
+  .wk-brow.r3 .wk-brk{color:#C0842A}
+  .wk-bgame{display:flex;align-items:center;gap:10px;min-width:0}
+  /* 玩法封面：长方形，比例对齐热玩推荐玩法卡（700:434），尺寸放大为原 52px 的 150%：78px */
+  .wk-bcov{position:relative;flex:0 0 auto;height:78px;width:auto;aspect-ratio:700/434;overflow:hidden;
+    display:flex;align-items:center;justify-content:center;font-size:42px;line-height:1;
+    box-shadow:0 6px 14px rgba(23,43,73,.20)}
+  .wk-bcov::before{content:"";position:absolute;inset:0;pointer-events:none;
+    background:repeating-linear-gradient(115deg,rgba(255,255,255,.09) 0 2px,transparent 2px 12px)}
+  .wk-bcov::after{content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(92% 72% at 84% 14%,rgba(255,255,255,.28),transparent 62%),
+      linear-gradient(0deg,rgba(5,10,20,.42),rgba(5,10,20,0) 62%)}
+  .wk-bemoji{position:relative;z-index:1;filter:drop-shadow(0 4px 9px rgba(0,0,0,.36));pointer-events:none}
+  .wk-bname{flex:1 1 auto;min-width:0;font-size:13px;font-weight:700;color:#12233a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* 热度：红色字体，数字 + 单位「万」 */
+  .wk-bheat{font-size:12px;font-weight:800;letter-spacing:.2px;color:#E0464B;white-space:nowrap}
+  /* 名次变化：升高红色▲、降低绿色▼，并备注提高/降低名次 */
+  .wk-bchg{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;white-space:nowrap}
+  .wk-bchg b{font-weight:800;letter-spacing:.2px}
+  .wk-bchg em{font-style:normal;font-size:9.5px;font-weight:600;opacity:.92}
+  .wk-bchg.up{color:#E0464B}
+  .wk-bchg.down{color:#1E9E62}
+  .wk-bchg.flat{color:#8AA0B4}
+  /* 最右操作按钮：下载 / 确定二选一，已下载的可点击确定 */
+  .wk-bbtn{justify-self:end;height:24px;min-width:64px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;
+    border:1px solid rgba(23,43,73,.22);background:#fff;color:#16304F;font-family:inherit;
+    font-size:10.5px;font-weight:800;letter-spacing:.3px;cursor:pointer;white-space:nowrap;
+    transition:background .2s,color .2s,border-color .2s}
+  .wk-bbtn:hover{background:#F4FAFF;border-color:rgba(23,43,73,.4)}
+  .wk-bbtn.ok{background:linear-gradient(135deg,#ffe08a,#ffb04d);border-color:#f3b558;color:#3a2a05}
+  .wk-bbtn.ok:hover{background:linear-gradient(135deg,#ffe9a6,#ffc06a);border-color:#ffc06a}
+
+  /* 专题模块：每行 2 个玩法，封面整卡作为背景（从左往右渐变），文字 / 标签 / 按钮浮于其上 */
+  .wk-topic-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%}
+  .wk-tcard{position:relative;min-width:0;height:174px;overflow:hidden;
+    box-shadow:0 12px 30px rgba(23,43,73,.24);
+    cursor:pointer;transition:transform .2s ease,box-shadow .2s ease}
+  .wk-tcard:hover{transform:translateY(-2px);box-shadow:0 18px 38px rgba(23,43,73,.34)}
+  /* 封面层铺满整张卡片：斜纹 + 左深右浅遮罩（从左往右），右侧保留渐变色彩与玩法图标 */
+  .wk-tcov{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+  .wk-tcov::before{content:"";position:absolute;inset:0;
+    background:repeating-linear-gradient(115deg,rgba(255,255,255,.07) 0 2px,transparent 2px 15px)}
+  .wk-tcov::after{content:"";position:absolute;inset:0;
+    background:radial-gradient(62% 120% at 86% 38%,rgba(255,255,255,.26),transparent 62%),
+      linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,0) 26%),
+      linear-gradient(90deg,rgba(4,9,18,.88) 0%,rgba(4,9,18,.72) 40%,rgba(4,9,18,.38) 68%,rgba(4,9,18,.08) 100%)}
+  .wk-temoji{position:absolute;right:32px;top:44%;z-index:1;transform:translateY(-50%);
+    font-size:92px;line-height:1;opacity:.96;filter:drop-shadow(0 10px 20px rgba(0,0,0,.42));
+    transition:transform .25s ease}
+  .wk-tcard:hover .wk-temoji{transform:translateY(-50%) scale(1.06)}
+  /* 内容分区：玩法名左上角、介绍文案、底部左侧推荐标签 + 右下角下载按钮 */
+  .wk-tbody{position:relative;z-index:2;height:100%;box-sizing:border-box;min-width:0;
+    padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+  .wk-trow{display:flex;align-items:center;gap:8px;min-width:0}
+  .wk-tname{margin:0;flex:0 1 auto;min-width:0;font-size:14px;font-weight:800;letter-spacing:.3px;color:#fff;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 10px rgba(0,0,0,.5)}
+  .wk-theat{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:800;
+    letter-spacing:.2px;color:#FF6B70;white-space:nowrap;text-shadow:0 1px 8px rgba(0,0,0,.55)}
+  .wk-theat svg{width:11px;height:11px;display:block;fill:#FFB04D}
+  .wk-tintro{margin:0 150px 0 0;font-size:10.5px;line-height:1.5;letter-spacing:.2px;color:rgba(255,255,255,.88);
+    text-shadow:0 1px 8px rgba(0,0,0,.5);
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .wk-tfoot{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;min-width:0}
+  .wk-tcard .wk-bbtn{flex:0 0 auto;margin-left:0;border-color:rgba(255,255,255,.4);
+    box-shadow:0 4px 14px rgba(0,0,0,.28)}
+  .wk-tcard .wk-bbtn.ok{border-color:#ffd489}
+  .wk-ttags{flex:1 1 auto;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;min-width:0}
+  .wk-ttag{display:inline-flex;align-items:center;gap:4px;height:19px;padding:0 6px;white-space:nowrap;
+    font-size:9.5px;font-weight:600;letter-spacing:.2px;color:rgba(255,255,255,.94);
+    background:rgba(6,12,22,.42);border:1px solid rgba(255,255,255,.24);backdrop-filter:blur(4px)}
+  .wk-ttag svg{width:10px;height:10px;display:block;flex:0 0 auto;fill:#FFB04D}
+  .wk-ttag.fr{gap:3px;padding-left:3px}
+  .wk-tav{flex:0 0 auto;width:15px;height:15px;display:inline-flex;align-items:center;justify-content:center;
+    font-size:9px;line-height:1;color:#fff;border:1px solid rgba(255,255,255,.9)}
+
+  /* 玩法卡片网格：3 列铺满模块宽度，与精选页「热玩推荐」卡片同尺寸、左右边沿对齐 */
+  .wk-grid{flex:0 0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-content:start;
+    width:100%;margin:0}
   .wk-card{position:relative;aspect-ratio:700/434;overflow:hidden;cursor:pointer;
     box-shadow:0 10px 24px rgba(23,43,73,.20);transition:transform .22s ease,box-shadow .22s ease}
   .wk-card:hover{transform:translateY(-3px);box-shadow:0 18px 36px rgba(23,43,73,.30)}
@@ -793,7 +986,7 @@
   .wk-dl.ok:hover{background:linear-gradient(135deg,#ffe9a6,#ffc06a);border-color:#ffc06a}
   .wk-dl.done{background:rgba(10,18,32,.5);border-color:rgba(255,255,255,.42);color:#fff;cursor:default}
 
-  .wk-pfoot{margin:7px auto 0;width:100%;max-width:936px;display:flex;align-items:center;
+  .wk-pfoot{flex:0 0 auto;margin:7px 0 0;width:100%;display:flex;align-items:center;
     justify-content:space-between;gap:10px}
   .wk-fb{display:inline-flex;align-items:center;gap:4px;height:23px;padding:0 9px;border-radius:999px;
     border:1px solid #DCE3EF;background:#fff;font-family:inherit;font-size:9.5px;font-weight:600;
@@ -864,6 +1057,12 @@
   .wk-card.s-lock .wk-state{background:rgba(14,20,32,.44);border-color:rgba(255,255,255,.22);color:rgba(255,255,255,.78)}
   .wk-card.s-own .wk-state{padding:0 7px}
   .wk-card.s-own .wk-state em{font-style:normal;font-size:7.5px;font-weight:700;letter-spacing:-.1px;color:#4A3602;opacity:.9}
+  /* 我的预约：已上架正式版的移除倒计时（两行，右上角） */
+  .wk-card .wk-state.live{display:inline-flex;flex-direction:column;align-items:flex-end;gap:1px;
+    height:auto;padding:3px 7px;white-space:normal;text-align:right;line-height:1.32;
+    background:linear-gradient(135deg,#fff4d6,#ffdfa0);border-color:#f2c877;color:#7A4A05}
+  .wk-card .wk-state.live b{font-size:9px;font-weight:800;letter-spacing:.2px}
+  .wk-card .wk-state.live em{font-style:normal;font-size:8px;font-weight:700;letter-spacing:0;color:#8A5B0B;opacity:.95}
 
   .wk-rsv{height:15px;padding:0 5px;display:inline-flex;align-items:center;font-size:8.5px;font-weight:700;
     letter-spacing:.2px;white-space:nowrap;
@@ -879,6 +1078,7 @@
   .md-state.full{color:#fff;background:#546A85;border-color:#546A85}
   .md-state.open{color:#0d5c8a;background:rgba(34,211,238,.16);border-color:rgba(34,211,238,.4)}
   .md-state.lock{color:#8A6A5A;background:rgba(180,87,60,.10);border-color:rgba(180,87,60,.24)}
+  .md-state.live{color:#8A5B0B;background:linear-gradient(135deg,#fff4d6,#ffdfa0);border-color:#f2c877}
   .mdact{margin-top:18px;height:34px;padding:0 20px;font-family:inherit;font-size:12px;font-weight:800;letter-spacing:.4px;
     color:#12233a;background:#fff;border:1px solid rgba(18,35,58,.22);cursor:pointer}
   .mdact:hover{background:#F1F5FA}
@@ -1008,6 +1208,246 @@ function loop(el, fn, ms){
     timer.start();
   });
   show(0);
+})();
+
+/* ---------------- 工坊 · 精选页：Banner 轮播 + 新潜榜 ---------------- */
+const newRank = [
+  {name:'狐狸镇的邮差', tag:['治愈','冒险'], heat:'8.6 万', emoji:'🦊', c1:'#f97316', c2:'#fbbf24'},
+  {name:'猫猫咖啡屋',   tag:['模拟','经营'], heat:'7.2 万', emoji:'🐱', c1:'#f472b6', c2:'#a855f7'},
+  {name:'月球便利店',   tag:['解谜','剧情'], heat:'6.4 万', emoji:'🌙', c1:'#38bdf8', c2:'#6366f1'},
+  {name:'小小园艺师',   tag:['建造','休闲'], heat:'5.1 万', emoji:'🌱', c1:'#34d399', c2:'#0ea5e9'}
+];
+/* 精选页 · 热玩推荐：6 个玩法（每行 3 个） */
+const hotPick = [
+  {name:'幻境迷城',   tag:['极限逃生','8人小队'], heat:'32.5 万', emoji:'🌀', c1:'#5b4bff', c2:'#22d3ee'},
+  {name:'孤岛物语',   tag:['生存建造','沙盒'],    heat:'28.4 万', emoji:'🏝️', c1:'#f97316', c2:'#facc15'},
+  {name:'王座争霸',   tag:['多人竞技','4v4'],     heat:'24.6 万', emoji:'⚔️', c1:'#dc2626', c2:'#7c3aed'},
+  {name:'云端过山车', tag:['创意跑酷','物理'],    heat:'19.8 万', emoji:'🎢', c1:'#0ea5e9', c2:'#a855f7'},
+  {name:'深夜捉迷藏', tag:['派对社交','语音'],    heat:'15.3 万', emoji:'👻', c1:'#7c3aed', c2:'#db2777'},
+  {name:'糖果工厂',   tag:['建造经营','收集'],    heat:'11.2 万', emoji:'🍬', c1:'#ec4899', c2:'#f59e0b'}
+];
+/* 精选页 · 榜单：3 个榜单页签，每个榜单 6 个玩法（每行一个）
+   heat = 热度（数字，单位万）；chg = 名次变化（正数上升、负数下降、0 持平） */
+const boards = [
+  {title:'飙升榜', items:[
+    {name:'幻境迷城',       ico:'🌀', c1:'#5b4bff', c2:'#22d3ee', heat:32.5, chg:2},
+    {name:'狐狸镇的邮差',   ico:'🦊', c1:'#f97316', c2:'#fbbf24', heat:8.6,  chg:4},
+    {name:'猫猫咖啡屋',     ico:'🐱', c1:'#f472b6', c2:'#a855f7', heat:7.2,  chg:1},
+    {name:'云端过山车',     ico:'🎢', c1:'#0ea5e9', c2:'#a855f7', heat:19.8, chg:3},
+    {name:'月球便利店',     ico:'🌙', c1:'#38bdf8', c2:'#6366f1', heat:6.4,  chg:2},
+    {name:'小小园艺师',     ico:'🌱', c1:'#34d399', c2:'#0ea5e9', heat:5.1,  chg:1}
+  ]},
+  {title:'新品榜', items:[
+    {name:'月球便利店',     ico:'🌙', c1:'#38bdf8', c2:'#6366f1', heat:6.4,  chg:2},
+    {name:'小小园艺师',     ico:'🌱', c1:'#34d399', c2:'#0ea5e9', heat:5.1,  chg:1},
+    {name:'咖啡失窃案',     ico:'☕', c1:'#b45309', c2:'#f59e0b', heat:4.8,  chg:-1},
+    {name:'纸飞机邮局',     ico:'✈️', c1:'#60a5fa', c2:'#a78bfa', heat:4.2,  chg:3},
+    {name:'灯塔看守人',     ico:'🗼', c1:'#0ea5e9', c2:'#14b8a6', heat:3.9,  chg:-2},
+    {name:'糖果工厂',       ico:'🍬', c1:'#ec4899', c2:'#f59e0b', heat:3.5,  chg:-1}
+  ]},
+  {title:'口碑榜', items:[
+    {name:'孤岛物语',       ico:'🏝️', c1:'#f97316', c2:'#facc15', heat:28.4, chg:1},
+    {name:'王座争霸',       ico:'⚔️', c1:'#dc2626', c2:'#7c3aed', heat:24.6, chg:-1},
+    {name:'深夜捉迷藏',     ico:'👻', c1:'#7c3aed', c2:'#db2777', heat:15.3, chg:2},
+    {name:'猫猫咖啡屋',     ico:'🐱', c1:'#f472b6', c2:'#a855f7', heat:7.2,  chg:1},
+    {name:'天空之城重建版', ico:'🏰', c1:'#22d3ee', c2:'#3b82f6', heat:32.5, chg:-2},
+    {name:'熔岩矿车',       ico:'⛏️', c1:'#f97316', c2:'#dc2626', heat:5.8,  chg:-1}
+  ]}
+];
+/* 精选页 · 专题推荐：每行 2 个玩法，展示封面、玩法名、热度、介绍文案与推荐标签（含好友头像） */
+const topicPicks = [
+  {name:'幻境迷城', ico:'🌀', c1:'#5b4bff', c2:'#22d3ee', heat:32.5, intro:'8 人小队协作逃生，机关迷城步步惊心，每一层都藏着不同的陷阱与谜题等你破解',
+   tags:[
+     {k:'play', t:'近期新增 200 万游玩'},
+     {k:'friend', friends:[{n:'阿橘', f:'🍊', c1:'#f97316', c2:'#fbbf24'}, {n:'小满', f:'🌙', c1:'#38bdf8', c2:'#6366f1'}]}
+   ]},
+  {name:'孤岛物语', ico:'🏝️', c1:'#f97316', c2:'#facc15', heat:28.4, intro:'从零开始建造孤岛，白天采集物资夜晚守家，和小伙伴一起把荒岛改造成舒适家园',
+   tags:[
+     {k:'play', t:'近期新增 150 万游玩'},
+     {k:'friend', friends:[{n:'老周', f:'🦊', c1:'#f97316', c2:'#fbbf24'}]}
+   ]},
+  {name:'咖啡失窃案', ico:'☕', c1:'#b45309', c2:'#f59e0b', heat:4.8, intro:'小镇咖啡馆半夜失窃，跟着线索走访街坊邻居，在形形色色的嫌疑人里找出真正的小偷',
+   tags:[
+     {k:'play', t:'编辑精选 · 本周必玩'},
+     {k:'friend', friends:[{n:'小满', f:'🌙', c1:'#38bdf8', c2:'#6366f1'}, {n:'阿橘', f:'🍊', c1:'#f97316', c2:'#fbbf24'}]}
+   ]},
+  {name:'猫猫咖啡屋', ico:'🐱', c1:'#f472b6', c2:'#a855f7', heat:7.2, intro:'经营猫咪咖啡屋，招待性格各异的客人和猫咪，解锁新菜品把小店开成最热门打卡地',
+   tags:[
+     {k:'play', t:'近期新增 120 万游玩'},
+     {k:'friend', friends:[{n:'阿橘', f:'😺', c1:'#f472b6', c2:'#a855f7'}]}
+   ]},
+  {name:'云端过山车', ico:'🎢', c1:'#0ea5e9', c2:'#a855f7', heat:19.8, intro:'云端轨道自由搭建，设计惊险回环和超长滑道，坐着过山车在云层之上看遍整片风景',
+   tags:[
+     {k:'play', t:'本周热度上涨 38%'},
+     {k:'friend', friends:[{n:'老周', f:'🦊', c1:'#f97316', c2:'#fbbf24'}, {n:'小满', f:'🌙', c1:'#38bdf8', c2:'#6366f1'}, {n:'阿橘', f:'🍊', c1:'#f97316', c2:'#fbbf24'}]}
+   ]},
+  {name:'深夜捉迷藏', ico:'👻', c1:'#7c3aed', c2:'#db2777', heat:15.3, intro:'午夜街区组队捉迷藏，躲在角落或主动出击，开麦语音互动让每一局都笑到停不下来',
+   tags:[
+     {k:'play', t:'近期新增 180 万游玩'},
+     {k:'friend', friends:[{n:'老周', f:'🦊', c1:'#f97316', c2:'#fbbf24'}]}
+   ]}
+];
+(function mountPick(){
+  const bannerEl = $('#wkBanner'), track = $('#wkBannerTrack'), dots = $('#wkBannerDots'), rankEl = $('#wkNewRank');
+  if(!bannerEl || !track || !dots || !rankEl) return;
+  const FLAME_NR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.4 1.6c.3 3.1-1.5 4.4-3 6.1-1.6 1.8-3.2 3.7-3.2 6.6A6.9 6.9 0 0 0 12 21.2a5.6 5.6 0 0 0 5.6-5.7c0-2.6-1.2-4.4-2.5-5.9-1.1-1.4-1.9-2.6-1.7-4.4-1.4.7-2.2 1.9-2.6 3.3-.6-2.6.7-5.1 2.6-6.9Z"/></svg>';
+  track.innerHTML = banners.map((b,i)=>`
+    <div class="slide${i===0?' on':''}">
+      <div class="slide-bg" style="background:linear-gradient(115deg,${b.c1},${b.c2})"></div>
+      <div class="slide-ring"></div>
+      <div class="slide-art">${b.emoji}</div>
+      <div class="slide-author"><span class="auico">${SVG_USER}</span>${b.author}</div>
+      <div class="slide-plays">${SVG_PAD}${b.plays}</div>
+      <div class="slide-body">
+        <h2>${b.name}</h2>
+        <div class="slide-tags">${b.tags.map(t=>`<span>${t}</span>`).join('')}</div>
+      </div>
+    </div>`).join('');
+  dots.innerHTML = banners.map((_,i)=>`<button class="dot${i===0?' on':''}" data-i="${i}" aria-label="第${i+1}张"></button>`).join('');
+  const slides = $$('.slide', track), dts = $$('.dot', dots);
+  let cur = 0;
+  const show = i => {
+    cur = (i + slides.length) % slides.length;
+    slides.forEach((s,k)=>s.classList.toggle('on', k===cur));
+    dts.forEach((d,k)=>d.classList.toggle('on', k===cur));
+  };
+  const timer = loop(bannerEl, ()=>show(cur+1), 5000);
+  dots.addEventListener('click', e => {
+    const d = e.target.closest('.dot');
+    if(!d) return;
+    show(+d.dataset.i);
+    timer.start();
+  });
+  show(0);
+
+  rankEl.innerHTML = newRank.map((m,i)=>`
+    <button class="wk-nr" type="button" data-name="${m.name}">
+      <span class="wk-nr-rk">${i + 1}</span>
+      <span class="wk-nr-cov" style="background:linear-gradient(135deg,${m.c1},${m.c2})">
+        <span class="wk-nr-heat">${FLAME_NR}<b>${m.heat}</b></span>
+        <span class="wk-nr-emoji">${m.emoji}</span>
+        <span class="wk-nr-name">${m.name}</span>
+      </span>
+    </button>`).join('');
+
+  /* 热玩推荐：6 个玩法，每行 3 个 */
+  const hpEl = $('#wkHotPick');
+  if(hpEl) hpEl.innerHTML = hotPick.map(m => `
+    <article class="wk-card" data-game="${m.name}" style="background:linear-gradient(125deg,${m.c1},${m.c2})">
+      <span class="wk-cov"></span>
+      <span class="wk-art">${m.emoji}</span>
+      <span class="wk-heat">${FLAME_NR}<b>${m.heat}</b></span>
+      <div class="wk-foot">
+        <div class="wk-el">
+          <h3 class="wk-name"><span class="nm">${m.name}</span></h3>
+          <div class="wk-tags">${m.tag.map((t,k)=>(k?'<i>|</i>':'')+'<em>'+t+'</em>').join('')}</div>
+        </div>
+      </div>
+    </article>`).join('');
+
+  /* 榜单 / 专题共用：下载 → 确定（演示状态，同名玩法在各模块共用同一按钮态） */
+  const done = Object.create(null);       /* 已下载 / 已确认的玩法 */
+  const toastEl = document.getElementById('wkToast');
+  let btt = 0;
+  const tip = msg => {
+    if(!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add('on');
+    clearTimeout(btt);
+    btt = setTimeout(() => toastEl.classList.remove('on'), 2000);
+  };
+  const btnHTML = name => done[name]
+    ? `<button class="wk-bbtn ok" type="button" data-bact="confirm" data-bname="${name}">确定</button>`
+    : `<button class="wk-bbtn" type="button" data-bact="download" data-bname="${name}">下载</button>`;
+  const onAct = e => {
+    const btn = e.target.closest('[data-bact]');
+    if(!btn) return;
+    e.stopPropagation();
+    const name = btn.dataset.bname;
+    if(btn.dataset.bact === 'download'){
+      done[name] = true;
+      tip('已下载「' + name + '」，点击「确定」才计为本次参与');
+    }else{
+      tip('已确认「' + name + '」，计为本次参与');
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('#wkBoard [data-bact], #wkTopicList [data-bact]'), b => {
+      if(b.dataset.bname !== name) return;
+      const on = !!done[name];
+      b.dataset.bact = on ? 'confirm' : 'download';
+      b.classList.toggle('ok', on);
+      b.textContent = on ? '确定' : '下载';
+    });
+  };
+
+  /* 榜单：顶部页签切换，一次只展开一个榜单，每个榜单 6 行；每行最右为「下载 / 确定」按钮 */
+  const bdEl = $('#wkBoard'), btEl = $('#wkBoardTabs');
+  if(bdEl && btEl){
+    let curBoard = 0;
+    const chgHTML = m => {
+      const n = Math.abs(m.chg), up = m.chg > 0;
+      if(!n) return '<span class="wk-bchg flat">— 持平</span>';
+      return `<span class="wk-bchg ${up ? 'up' : 'down'}"><b>${up ? '▲' : '▼'} ${n}</b><em>${up ? '提高' : '降低'}${n}名</em></span>`;
+    };
+    const boardHTML = b => `
+      <div class="wk-bhead" aria-hidden="true">
+        <span class="wk-bh-rk">排名</span>
+        <span>玩法</span>
+        <span>热度</span>
+        <span>名次变化</span>
+        <span></span>
+      </div>
+      ${b.items.map((m,i)=>`
+      <div class="wk-brow r${i + 1}" data-game="${m.name}">
+        <span class="wk-brk">${i + 1}</span>
+        <span class="wk-bgame">
+          <span class="wk-bcov" style="background:linear-gradient(135deg,${m.c1},${m.c2})"><span class="wk-bemoji">${m.ico}</span></span>
+          <span class="wk-bname">${m.name}</span>
+        </span>
+        <span class="wk-bheat">${m.heat.toFixed(1)}万</span>
+        ${chgHTML(m)}
+        ${btnHTML(m.name)}
+      </div>`).join('')}`;
+    const showBoard = i => {
+      curBoard = (i + boards.length) % boards.length;
+      Array.prototype.forEach.call(btEl.querySelectorAll('.wk-btab'), (b, k) => b.classList.toggle('on', k === curBoard));
+      bdEl.innerHTML = `<section class="wk-board">${boardHTML(boards[curBoard])}</section>`;
+    };
+    btEl.innerHTML = boards.map((b,i)=>`<button class="wk-btab${i===0?' on':''}" type="button" data-board="${i}">${b.title}</button>`).join('');
+    btEl.addEventListener('click', e => {
+      const b = e.target.closest('.wk-btab');
+      if(b) showBoard(+b.dataset.board);
+    });
+    bdEl.addEventListener('click', onAct);
+    showBoard(0);
+  }
+
+  /* 专题推荐：每行 2 个玩法，封面 / 玩法名 / 热度 / 介绍 / 推荐标签（好友头像）+ 下载按钮 */
+  const tpEl = $('#wkTopicList');
+  if(tpEl){
+    const tagHTML = tg => {
+      if(tg.k === 'friend'){
+        const avs = tg.friends.map(f => `<span class="wk-tav" style="background:linear-gradient(135deg,${f.c1},${f.c2})">${f.f}</span>`).join('');
+        return `<span class="wk-ttag fr">${avs}<span>你的好友 ${tg.friends.map(f => f.n).join('、')} 在玩</span></span>`;
+      }
+      return `<span class="wk-ttag play">${FLAME_NR}<span>${tg.t}</span></span>`;
+    };
+    tpEl.innerHTML = topicPicks.map(m => `
+      <article class="wk-tcard" data-game="${m.name}" style="background:linear-gradient(90deg,${m.c1},${m.c2})">
+        <span class="wk-tcov"><span class="wk-temoji">${m.ico}</span></span>
+        <div class="wk-tbody">
+          <div class="wk-trow">
+            <h4 class="wk-tname">${m.name}</h4>
+            <span class="wk-theat">${FLAME_NR}<b>${m.heat.toFixed(1)}万</b></span>
+          </div>
+          <p class="wk-tintro">${m.intro}</p>
+          <div class="wk-tfoot">
+            <div class="wk-ttags">${m.tags.map(tagHTML).join('')}</div>
+            ${btnHTML(m.name)}
+          </div>
+        </div>
+      </article>`).join('');
+    tpEl.addEventListener('click', onAct);
+  }
 })();
 
 /* ---------------- ②-0 热玩趋势（主题轮播） ---------------- */
@@ -1461,12 +1901,13 @@ function OU_openRank(){
   const stage = document.getElementById('stage');
   const railW = document.getElementById('railW');
   const grid  = document.getElementById('wkGrid');
+  const spotGrid = document.getElementById('wkSpotGrid');
   if(!stage || !railW || !grid) return;
 
   const HOUR = 36e5, TTL = 168 * HOUR;   /* 资格有效期 7 天（按玩家单独计时） */
   const MAX_A = 10;                      /* 同时持有的资格上限 A */
   const GAP   = 5;                       /* A - B 达到 5 时不能再抢 */
-  const KEY   = 'wkEarly.v2';   /* v2：预约改为纯展示状态，旧演示存档作废 */
+  const KEY   = 'wkEarly.v3';   /* v3：新增「已上架正式版」预约演示数据，旧存档作废 */
 
   const FLAME = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.4 1.6c.3 3.1-1.5 4.4-3 6.1-1.6 1.8-3.2 3.7-3.2 6.6A6.9 6.9 0 0 0 12 21.2a5.6 5.6 0 0 0 5.6-5.7c0-2.6-1.2-4.4-2.5-5.9-1.1-1.4-1.9-2.6-1.7-4.4-1.4.7-2.2 1.9-2.6 3.3-.6-2.6.7-5.1 2.6-6.9Z"/></svg>';
 
@@ -1478,7 +1919,8 @@ function OU_openRank(){
     {id:'orange', name:'橘子镇派对',        heat:'9.6万',  tags:['派对','社交','趣味'], emoji:'🍊', c1:'#34d399', c2:'#0ea5e9', quota:2000, taken:1880},
     {id:'fog',    name:'迷雾要塞',          heat:'12.4万', tags:['塔防','策略','闯关'], emoji:'🏯', c1:'#a78bfa', c2:'#ec4899', quota:1200, taken:1196},
     {id:'lava',   name:'熔岩矿车',          heat:'5.8万',  tags:['矿工','收集','冒险'], emoji:'⛏️', c1:'#f97316', c2:'#dc2626', quota:600,  taken:598},
-    {id:'cloud',  name:'云端牧场',          heat:'7.3万',  tags:['养成','经营','治愈'], emoji:'🐄', c1:'#4ade80', c2:'#0284c7', quota:900,  taken:742},
+    {id:'cloud',  name:'云端牧场',          heat:'7.3万',  tags:['养成','经营','治愈'], emoji:'🐄', c1:'#4ade80', c2:'#0284c7', quota:900,  taken:742,
+      liveIn:'3天5小时'},   /* 演示数据：已上架正式版，7 天倒计时剩余 3 天 5 小时 */
     {id:'lab',    name:'粒子实验室',        heat:'3.1万',  tags:['沙盒','物理','创造'], emoji:'🧪', c1:'#818cf8', c2:'#a855f7', quota:400,  taken:365}
   ];
   const NOW = () => Date.now();
@@ -1492,6 +1934,7 @@ function OU_openRank(){
     POOL.forEach(p => d.items[p.id] = {taken:p.taken, grant:null, used:false, dl:false, rsv:false});
     d.items.sky.grant = NOW() - 23 * HOUR;   /* 演示初始：已持有一个资格，剩余约 6 天 */
     d.items.deep.rsv = true;                 /* 演示初始：已预约正式版（仅展示状态） */
+    d.items.cloud.rsv = true;                /* 演示初始：已预约，且该玩法已上架正式版（带 7 天倒计时） */
     return d;
   }
   function save(){ try{ localStorage.setItem(KEY, JSON.stringify(db)); }catch(e){} }
@@ -1542,29 +1985,30 @@ function OU_openRank(){
   /* ---------------- 卡片渲染 ---------------- */
   let seg = 'all';                           /* 子页签：all=全部，rsv=我的预约 */
   const card = (p, mode) => {
-    const s = stateOf(p), b = btnOf(p), it = db.items[p.id], rsv = mode === 'rsv';
+    const s = stateOf(p), b = btnOf(p), it = db.items[p.id], rsv = mode === 'rsv', spot = mode === 'spot';
     /* 名额已满 / 无法报名：右下角不展示按钮，仅保留右上角状态标签 */
     const ok = actOf(p) === 'confirm';       /* 确定 = 黄底，下载 = 白底 */
-    /* 我的预约页：卡片上只保留「取消预约」 */
-    const btn = rsv ? `<button class="wk-dl" type="button" data-act="unrsv">取消预约</button>` :
+    /* 我的预约页：只保留「取消预约」；已上架正式版的玩法不再提供预约操作，只保留「查看正式版」 */
+    const btn = rsv ? (p.liveIn ? `<button class="wk-dl" type="button" data-act="live">查看正式版</button>` : `<button class="wk-dl" type="button" data-act="unrsv">取消预约</button>`) :
       ((s.k === 'full' || s.k === 'lock') ? '' :
       `<button class="wk-dl${b.off ? ' off' : ''}${ok ? ' ok' : ''}" type="button" data-act="main"${b.off ? ' disabled' : ''}>${b.t}</button>`);
-    /* 可报名：右上角无需「可报名」标签，只留预约标签 */
-    const stateTag = (rsv || s.k === 'open') ? '' :
-      `<span class="wk-state">${s.label}${s.k === 'own' ? '<em>（剩余' + s.note.replace(/^剩\s*/, '') + '）</em>' : ''}</span>`;
-    /* 我的预约页：不展示预约状态标签与左上角热度徽标 */
-    const rsvTag = rsv ? '' : `<span class="wk-rsv${it.rsv ? ' on' : ''}">${it.rsv ? '已预约正式版' : '可预约正式版'}</span>`;
+    /* 可报名：右上角无需「可报名」标签，只留预约标签；新页签不展示内测资格与预约相关标签 */
+    const stateTag = (rsv || spot)
+      ? (rsv && p.liveIn ? `<span class="wk-state live"><b>已上架正式版</b><em>${p.liveIn}后将从本页面移除</em></span>` : '')
+      : (s.k === 'open' ? '' :
+        `<span class="wk-state">${s.label}${s.k === 'own' ? '<em>（剩余' + s.note.replace(/^剩\s*/, '') + '）</em>' : ''}</span>`);
+    /* 我的预约页 / 新页签：不展示预约状态标签 */
+    const rsvTag = (rsv || spot) ? '' : `<span class="wk-rsv${it.rsv ? ' on' : ''}">${it.rsv ? '已预约正式版' : '可预约正式版'}</span>`;
     const heat = rsv ? '' : `<span class="wk-heat">${FLAME}<b>${p.heat}</b></span>`;
+    const side = (stateTag || rsvTag) ? `<div class="wk-side">${stateTag}${rsvTag}</div>` : '';
     return `<article class="wk-card s-${s.k}" data-id="${p.id}" style="background:linear-gradient(125deg,${p.c1},${p.c2})">
       <span class="wk-cov"></span>
       <span class="wk-art">${p.emoji}</span>
       ${heat}
-      <div class="wk-side">
-        ${stateTag}${rsvTag}
-      </div>
+      ${side}
       <div class="wk-foot">
         <div class="wk-el">
-          <h3 class="wk-name"><span class="nm">${p.name}</span><em>（体验版）</em></h3>
+          <h3 class="wk-name"><span class="nm">${p.name}</span>${spot ? '' : '<em>（体验版）</em>'}</h3>
           <div class="wk-tags">${p.tags.map((t, k) => (k ? '<i>|</i>' : '') + '<em>' + t + '</em>').join('')}</div>
         </div>
         ${btn}
@@ -1584,9 +2028,13 @@ function OU_openRank(){
   }
   function render(){
     calc();
-    const list = seg === 'rsv' ? POOL.filter(p => db.items[p.id].rsv) : POOL;
+    /* 我的预约：已上架正式版（带倒计时）的玩法排在最前，方便一眼看到 */
+    const list = seg === 'rsv'
+      ? POOL.filter(p => db.items[p.id].rsv).sort((a, b) => (b.liveIn ? 1 : 0) - (a.liveIn ? 1 : 0))
+      : POOL;
     grid.innerHTML = list.length ? list.map(p => card(p, seg)).join('') :
       '<p class="wk-empty">还没有预约正式版的玩法，去「全部」选一个吧</p>';
+    if(spotGrid) spotGrid.innerHTML = POOL.map(p => card(p, 'spot')).join('');
     bar();
   }
 
@@ -1634,35 +2082,41 @@ function OU_openRank(){
     tip(it.rsv ? '已预约「' + p.name + '」正式版' : '已取消「' + p.name + '」的正式版预约');
   }
   function openDetail(p){
-    const s = stateOf(p), it = db.items[p.id], b = btnOf(p);
+    const s = stateOf(p), it = db.items[p.id], b = btnOf(p), live = !!p.liveIn;
+    /* 已上架正式版：不再展示内测名额与预约操作，只保留「查看正式版」 */
+    const acts = live
+      ? `<button class="mdact" type="button" data-wklive="${p.id}">查看正式版</button>`
+      : `<button class="mdact ghost${it.rsv ? ' on' : ''}" type="button" data-wkrsv="${p.id}">${it.rsv ? '取消预约' : '预约正式版'}</button>
+            <button class="mdact${b.off ? ' off' : ''}${(!b.off && actOf(p) === 'confirm') ? ' ok' : ''}" type="button" data-wk="${p.id}"${b.off ? ' disabled' : ''}>${b.t}</button>`;
     OUModal.show('half', `
       <div class="mdwrap">
         <div class="mdcov" style="background:linear-gradient(125deg,${p.c1},${p.c2})">
           <span class="mdico">${p.emoji}</span>
           <span class="mdplay">${FLAME}${p.heat}</span>
-          <span class="mdtag">抢先体验</span>
+          <span class="mdtag">${live ? '正式版' : '抢先体验'}</span>
         </div>
         <div class="mdinfo">
-          <h2>${p.name}<em class="mdver">（体验版）</em></h2>
+          <h2>${p.name}${live ? '' : '<em class="mdver">（体验版）</em>'}</h2>
           <div class="mdmeta">
             <span class="mdau">官方玩法</span>
-            <span>抢先体验</span>
-            <span class="md-state ${s.k}">${s.label}</span>
+            <span>${live ? '正式版' : '抢先体验'}</span>
+            <span class="md-state ${live ? 'live' : s.k}">${live ? '已上架正式版' : s.label}</span>
           </div>
-          <p class="mdnote">${s.k === 'own' ? '本次内测资格剩余' + s.note.replace(/^剩\s*/, '') + '（过期后自动失效并释放名额）' : '灰度内测 · ' + s.note}</p>
-          <p class="mddesc">名额 ${it.taken} / ${p.quota}，先到先得；抢到后资格 7 天内有效，过期自动失效并释放名额。同时持有的资格不超过 ${MAX_A} 个，「已领未参与」达到 ${GAP} 个后需先参与才能继续抢。正式版预约与内测资格互不影响。</p>
+          <p class="mdnote">${live ? ('已上架正式版，' + p.liveIn + '后将从「我的预约」列表移除') :
+            (s.k === 'own' ? '本次内测资格剩余' + s.note.replace(/^剩\s*/, '') + '（过期后自动失效并释放名额）' : '灰度内测 · ' + s.note)}</p>
+          <p class="mddesc">${live ? '该玩法已上架正式版，不再发放内测资格；已预约的记录会在上述倒计时结束后自动移除，期间不再支持取消预约。'
+            : '名额 ' + it.taken + ' / ' + p.quota + '，先到先得；抢到后资格 7 天内有效，过期自动失效并释放名额。同时持有的资格不超过 ' + MAX_A + ' 个，「已领未参与」达到 ' + GAP + ' 个后需先参与才能继续抢。正式版预约与内测资格互不影响。'}</p>
           <div class="mline" style="width:86%"></div>
           <div class="mline" style="width:64%"></div>
           <div class="mline" style="width:72%"></div>
           <div class="mdacts">
-            <button class="mdact ghost${it.rsv ? ' on' : ''}" type="button" data-wkrsv="${p.id}">${it.rsv ? '取消预约' : '预约正式版'}</button>
-            <button class="mdact${b.off ? ' off' : ''}${(!b.off && actOf(p) === 'confirm') ? ' ok' : ''}" type="button" data-wk="${p.id}"${b.off ? ' disabled' : ''}>${b.t}</button>
+            ${acts}
           </div>
         </div>
       </div>`);
   }
 
-  grid.addEventListener('click', e => {
+  const onGridClick = e => {
     const cardEl = e.target.closest('.wk-card');
     if(!cardEl) return;
     const p = byId(cardEl.dataset.id);
@@ -1672,13 +2126,18 @@ function OU_openRank(){
     if(!act){ openDetail(p); return; }
     e.stopPropagation();
     if(act.dataset.act === 'unrsv'){ toggleRsv(p); return; }   /* 我的预约页：取消预约 */
+    if(act.dataset.act === 'live'){ tip('「' + p.name + '」已上架正式版，可前往正式版页面查看'); return; }
     if(act.dataset.act === 'main'){
       if(actOf(p) === 'confirm') confirmIt(p); else download(p);
     }
-  });
+  };
+  grid.addEventListener('click', onGridClick);
+  if(spotGrid) spotGrid.addEventListener('click', onGridClick);
   /* 详情页内的同一状态按钮 */
   const layerEl = document.querySelector('.stage>.mlayer');
   if(layerEl) layerEl.addEventListener('click', e => {
+    const lv = e.target.closest('[data-wklive]');
+    if(lv){ const pl = byId(lv.dataset.wklive); if(pl) tip('「' + pl.name + '」已上架正式版，可前往正式版页面查看'); return; }
     const r = e.target.closest('[data-wkrsv]');
     if(r){ const pr = byId(r.dataset.wkrsv); if(pr) toggleRsv(pr); return; }
     const b = e.target.closest('[data-wk]');
@@ -1727,19 +2186,41 @@ function OU_openRank(){
     tip('已收到你的反馈，我们会持续关注该玩法的体验');
   });
 
-  /* 工坊子页签：仅「抢先体验」有页面，其余为位置预留 */
-  const TABS = {pick:'精选', rec:'推荐', 'new':'上新专区', early:'抢先体验'};
+  /* 精选页 · 新潜榜：点击玩法给出提示 */
+  const nrEl = document.getElementById('wkNewRank');
+  if(nrEl) nrEl.addEventListener('click', e => {
+    const it = e.target.closest('.wk-nr');
+    if(it) tip('「' + it.dataset.name + '」入选新潜榜，玩法详情页暂未开放');
+  });
+  const pickPane = document.getElementById('wkPanePick');
+  if(pickPane) pickPane.addEventListener('click', e => {
+    const it = e.target.closest('[data-game]');
+    if(it) tip('「' + it.dataset.game + '」玩法详情页暂未开放');
+  });
+  document.getElementById('wkMoreBoard').addEventListener('click', () => {
+    tip('更多榜单页面暂未开放');
+  });
+
+  /* 工坊子页签：精选 / 小游戏 / 抢先体验有页面，推荐与上新专区为位置预留 */
+  const TABS = {pick:'精选', spot:'小游戏', rec:'推荐', 'new':'上新专区', early:'抢先体验'};
   const HOLD = '<b>位置预留</b> · 页签示意，暂不提供页面';
-  const META = {pick:HOLD, rec:HOLD, 'new':HOLD, early:''};
+  const META = {pick:'', spot:'', rec:HOLD, 'new':HOLD, early:''};
   function switchTab(key){
     Array.prototype.forEach.call(railW.querySelectorAll('.rail-item'), b => b.classList.toggle('on', b.dataset.tab === key));
-    const isEarly = key === 'early';
+    const isEarly = key === 'early', isSpot = key === 'spot', isPick = key === 'pick';
     document.getElementById('wkPaneEarly').classList.toggle('on', isEarly);
-    document.getElementById('wkPanePh').classList.toggle('on', !isEarly);
+    document.getElementById('wkPanePick').classList.toggle('on', isPick);
+    document.getElementById('wkPaneSpot').classList.toggle('on', isSpot);
+    document.getElementById('wkPanePh').classList.toggle('on', !isEarly && !isSpot && !isPick);
     document.getElementById('wkSegs').style.display = isEarly ? '' : 'none';
+    /* 精选 / 小游戏 / 抢先体验移除整页背景底板，模块直接落在舞台背景上 */
+    document.querySelector('.wk-panel').classList.toggle('bare', isPick || isSpot || isEarly);
+    /* 仅「抢先体验」展示顶部页头与额度条，其余子页签不展示「当前已获得…」文案 */
+    document.querySelector('.wk-head').style.display = isEarly ? '' : 'none';
+    document.getElementById('wkBar').style.display = isEarly ? '' : 'none';
     document.getElementById('wkMeta').innerHTML = META[key];
-    if(!isEarly) document.getElementById('wkPhTitle').textContent = '「' + TABS[key] + '」页面位置预留';
-    else render();
+    if(isEarly || isSpot) render();
+    else document.getElementById('wkPhTitle').textContent = '「' + TABS[key] + '」页面位置预留';
   }
   railW.addEventListener('click', e => {
     const it = e.target.closest('.rail-item');
@@ -1751,7 +2232,8 @@ function OU_openRank(){
     const it = e.target.closest('.rail2-item');
     if(!it || !it.dataset.view) return;
     stage.dataset.view = it.dataset.view;
-    if(it.dataset.view === 'workshop') render();
+    /* 每次切换进工坊模块，默认选中「精选」页签 */
+    if(it.dataset.view === 'workshop'){ switchTab('pick'); render(); }
   });
 
   render();
